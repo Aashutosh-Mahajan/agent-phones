@@ -4,7 +4,7 @@
 
 Agentic OS (`aos`) runs Android locally using the Android Emulator. Your agent can use the [CLI](#cli-and-batches), [MCP](#mcp) or [REST API](#rest) to operate the same phone you see in your browser. Apps, files and sign-ins survive restarts.
 
-[First run](#first-run) · [Try the demo](#try-the-demo) · [Share the screen](#share-the-screen) · [Platform checks](https://github.com/TAGISWILD/agent-phones/actions/workflows/platforms.yml) · [Current limits](#current-limits)
+[Agentic Android preview](https://ethiccode.in/agentic-android/) · [First run](#first-run) · [Try the demo](#try-the-demo) · [Share the screen](#share-the-screen) · [Platform checks](https://github.com/TAGISWILD/agent-phones/actions/workflows/platforms.yml) · [Current limits](#current-limits)
 
 ![Agentic OS dashboard showing a ten-second timer entered by an agent, the activity log and the Take control button](docs/dashboard.jpg)
 
@@ -88,6 +88,10 @@ The sample resets the Settings navigation stack, selects Network & internet, wai
 Run `./aos serve` to start the [local dashboard](http://127.0.0.1:8765/) and REST API. Use `--port 8766` to choose another port. Ctrl+C stops a foreground server. Closing the browser leaves Android running. Use **Stop** or `./aos stop pixel` to free memory while keeping apps, accounts and files on disk.
 
 ## Share the screen
+
+**Grid** shows all registered phones, including who has control. It refreshes visible online screens one at a time. Select a tile to open that phone. Keyboard input stays disabled in grid view, and switching views never changes ownership.
+
+Use the **moon or sun** to change the dashboard theme. In single-phone view the selected phone follows when it is online and you have control. You can also choose **Sync phone theme** after taking control. Switching themes in the grid affects only the dashboard. Android apps can override the system theme.
 
 Select **Take control** to block new agent commands. A running batch stops at its next action boundary. A tap or install already in progress can finish. Click to tap, drag to swipe, hold to long-press, or focus a field and type. The toolbar includes Android navigation, text entry, the app launcher, APK upload, screenshots and focus mode. Use **Inspect → Read screen** to see UI elements. Clicking an element taps the center of its last recorded bounds. Refresh after the screen changes.
 

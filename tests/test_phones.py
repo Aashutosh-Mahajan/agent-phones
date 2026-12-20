@@ -438,3 +438,40 @@ def test_headless_lifecycle(phone, monkeypatch):
     assert p.stop(phone)["state"] == "offline"
     assert calls.index(("shell", "sync")) < calls.index(("emu", "kill"))
     assert p.read(phone)["port"] is None
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("mode, value", [("dark", "yes"), ("light", "no")])
+async def test_theme_requires_owner_and_verifies_android(
+    phone, monkeypatch, mode, value
+):
+    calls = []
+
+    def adb(device, *args):
+        assert device["name"] == phone
+        calls.append(args)
+        return f"Night mode: {value}"
+
+    monkeypatch.setattr(p, "adb", adb)
+    monkeypatch.setattr(p, "ready", p.read)
+    async with AsyncClient(
+        transport=ASGITransport(app=build()), base_url="http://127.0.0.1:8765"
+    ) as client:
+        token = re.search(
+            r'name="session" content="([^"]+)"', (await client.get("/")).text
+        ).group(1)
+        owner = {"Authorization": "Bearer " + token}
+        agent = {"Authorization": "Bearer " + p.api_token()}
+        path = f"/api/phones/{phone}/theme/"
+        assert (await client.post(path + mode, headers=agent)).status_code == 403
+        assert (await client.post(path + mode, headers=owner)).status_code == 409
+        p.control(phone, True)
+        assert (await client.post(path + mode, headers=agent)).status_code == 403
+        assert (await client.post(path + "bad", headers=owner)).status_code == 409
+        assert not calls
+        assert (await client.post(path + mode, headers=owner)).json() == {"theme": mode}
+        command = ("shell", "cmd", "uimode", "night")
+        assert calls == [(*command, value), command]
+        monkeypatch.setattr(p, "adb", lambda *args: "Unknown command")
+        assert (await client.post(path + mode, headers=owner)).status_code == 409
+        assert p.owner(phone)

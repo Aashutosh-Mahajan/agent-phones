@@ -105,6 +105,26 @@ def build(port=8765):
             return Response(status_code=403)
         return ph.control(name, mode == "take")
 
+    @api.post("/api/phones/{name}/theme/{mode}")
+    def theme(name: str, mode: str, request: Request):
+        if not request.state.owner:
+            return Response(status_code=403)
+        if mode not in ("dark", "light"):
+            raise ph.Error("Choose dark or light.")
+        ph.read(name)
+        with ph.lock(ph.folder(name) / "input.lock"):
+            ph.allowed(name, "owner")
+            phone = ph.ready(name)
+            value = "yes" if mode == "dark" else "no"
+            ph.adb(phone, "shell", "cmd", "uimode", "night", value)
+            result = ph.adb(ph.ready(name), "shell", "cmd", "uimode", "night")
+            if f"night mode: {value}" not in result.lower():
+                raise ph.Error(
+                    "Android did not confirm the theme. Try Display settings."
+                )
+            ph.event(name, "owner", f"Set Android to {mode} mode")
+        return {"theme": mode}
+
     @api.post("/api/phones/{name}/start")
     def start(name: str, request: Request):
         return ph.start(name, wait=False, actor=actor(request))

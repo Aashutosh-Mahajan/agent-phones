@@ -30,6 +30,11 @@ let current = localStorage.getItem("phone"),
   requestId = 0;
 let gesture = null,
   uploadingTo = null;
+let grid = localStorage.getItem("view") === "grid";
+let pendingTheme = null;
+let dark = localStorage.getItem("theme") === "dark";
+const tiles = new Map();
+let tileIndex = 0;
 function notify(message) {
   clearTimeout(toastTimer);
   $("toast").hidden = false;
@@ -40,10 +45,9 @@ function showError(e) {
   if (modal.open) $("error").textContent = e.message;
   else notify(e.message);
 }
-async function api(path = "", body, format = "json") {
+async function api(path = "", body, format = "json", tag = frameTag) {
   const opts = { headers: { Authorization: "Bearer " + token } };
-  if (format === "preview" && frameTag)
-    opts.headers["If-None-Match"] = frameTag;
+  if (format === "preview" && tag) opts.headers["If-None-Match"] = tag;
   if (body !== undefined) {
     opts.method = "POST";
     if (body instanceof FormData) opts.body = body;
@@ -72,11 +76,13 @@ function here(route) {
   return "/" + current + "/" + route;
 }
 function select(name) {
+  if (grid) setGrid(false);
   showProgress([]);
   current = name;
   localStorage.setItem("phone", current);
   modal.close();
   device = null;
+  lastList = "";
   lastFeed = "";
   $("feed").replaceChildren();
   $("nodes").replaceChildren();
@@ -114,6 +120,7 @@ function render(phones) {
   $("power").hidden = !p;
   $("status").hidden = !p;
   $("take").disabled = !p;
+  $("matchTheme").hidden = !p?.owner || p.state !== "online";
   if (!p) {
     $("title").textContent = "Phones";
     $("spec").textContent =
@@ -212,7 +219,7 @@ function showProgress(items) {
 }
 async function updateProgress() {
   const name = current;
-  if (!document.hidden && name) {
+  if (!grid && !document.hidden && name) {
     try {
       const jobs = await api(here("progress"));
       if (name === current) showProgress(jobs);
@@ -303,8 +310,14 @@ async function sync() {
     if (device?.owner !== selected?.owner) idleFrames = 0;
     device = selected;
     current = device?.name;
+    if (grid) {
+      renderGrid(info.phones);
+      return;
+    }
     render(info.phones);
     if (device) {
+      if (device.owner && device.state === "online" && pendingTheme === current)
+        syncTheme();
       const events = await api(here("activity"));
       if (id === requestId) activity(events);
     }
@@ -321,7 +334,9 @@ async function poll() {
 }
 async function preview() {
   let delay = 350;
-  if (!document.hidden && device?.state === "online") {
+  if (!document.hidden && grid) {
+    delay = await previewGrid();
+  } else if (!document.hidden && device?.state === "online") {
     const rev = revision;
     try {
       const next = await api(
@@ -580,7 +595,7 @@ $("focus").onclick = () => {
   $("focus").setAttribute("aria-label", $("focus").title);
 };
 document.addEventListener("keydown", (e) => {
-  if (modal.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (grid || modal.open || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "Escape" && document.body.classList.contains("focus"))
     return $("focus").click();
   if (!device?.owner || device.state !== "online" || e.key === "Tab") return;
@@ -645,5 +660,171 @@ $("refresh").onclick = async () => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) sync();
 });
+function paintTheme() {
+  document.documentElement.classList.toggle("night", dark);
+  const button = $("theme");
+  button.setAttribute("aria-pressed", String(dark));
+  button.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  button.setAttribute("aria-label", button.title);
+  button.innerHTML = icon(dark ? "sun" : "moon");
+  $("matchTheme").innerHTML =
+    icon(dark ? "moon" : "sun") + "Sync phone theme";
+}
+async function syncTheme() {
+  if (grid || !device || !device.owner || device.state !== "online") return;
+  const name = current,
+    mode = dark ? "dark" : "light";
+  pendingTheme = null;
+  $("theme").disabled = $("matchTheme").disabled = true;
+  try {
+    await api(here("theme/" + mode), {});
+    if (name === current) notify(cap(name) + " is in " + mode + " mode.");
+  } catch (e) {
+    showError(e);
+  } finally {
+    $("theme").disabled = $("matchTheme").disabled = false;
+  }
+}
+$("theme").onclick = () => {
+  dark = !dark;
+  localStorage.setItem("theme", dark ? "dark" : "light");
+  paintTheme();
+  pendingTheme = !grid && device ? current : null;
+  if (pendingTheme) {
+    if (device.owner && device.state === "online") syncTheme();
+    else
+      notify(
+        "Android will match once this phone is online and you take control.",
+      );
+  }
+};
+$("matchTheme").onclick = syncTheme;
+function clearTile(tile) {
+  if (tile.url) URL.revokeObjectURL(tile.url);
+  tile.visible = false;
+  tileObserver.unobserve(tile.button);
+  tile.button.remove();
+}
+const tileObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    const tile = tiles.get(entry.target.dataset.name);
+    if (tile?.button === entry.target) tile.visible = entry.isIntersecting;
+  }
+});
+function setGrid(enabled) {
+  grid = enabled;
+  localStorage.setItem("view", grid ? "grid" : "phone");
+  ++revision;
+  lastList = "";
+  frameTag = "";
+  gesture = null;
+  document.querySelector("main").hidden = grid;
+  $("overview").hidden = !grid;
+  $("view").setAttribute("aria-pressed", String(grid));
+  $("view").title = grid ? "Single phone view" : "Grid view";
+  $("view").setAttribute("aria-label", $("view").title);
+  $("view").innerHTML =
+    icon(grid ? "smartphone" : "grid-2x2") +
+    (grid ? "<span>Phone</span>" : "<span>Grid</span>");
+  if (!grid) {
+    tiles.forEach(clearTile);
+    tiles.clear();
+    tileIndex = 0;
+  } else {
+    if (frame) URL.revokeObjectURL(frame);
+    frame = null;
+    $("screen").removeAttribute("src");
+    $("screen").hidden = true;
+    showProgress([]);
+  }
+}
+$("view").onclick = () => {
+  setGrid(!grid);
+  sync();
+};
+$("addPhone").onclick = () => $("new").click();
+function renderGrid(phones) {
+  const active = phones.filter((p) => p.state === "online").length;
+  $("summary").textContent = phones.length
+    ? active +
+      " of " +
+      phones.length +
+      " online · Select a phone to open its controls"
+    : "Create your first phone to get started.";
+  for (const [name, tile] of tiles) {
+    if (!phones.some((p) => p.name === name && p.state === tile.state)) {
+      clearTile(tile);
+      tiles.delete(name);
+    }
+  }
+  for (const [index, p] of phones.entries()) {
+    let tile = tiles.get(p.name);
+    if (!tile) {
+      const button = document.createElement("button");
+      button.className = "tile " + p.state;
+      button.dataset.name = p.name;
+      button.innerHTML =
+        '<span class="tile-head"><strong>' +
+        esc(cap(p.name)) +
+        "</strong><span><i></i>" +
+        cap(p.state) +
+        '</span></span><span class="tile-display"><img hidden alt=""><span></span></span><span class="tile-user"></span>';
+      button.onclick = () => select(p.name);
+      tile = {
+        button,
+        state: p.state,
+        tag: "",
+        visible: false,
+        img: button.querySelector("img"),
+        message: button.querySelector(".tile-display span"),
+      };
+      tile.message.textContent =
+        p.state === "online"
+          ? "Connecting…"
+          : p.state === "starting"
+            ? "Starting Android…"
+            : "Phone is off";
+      tiles.set(p.name, tile);
+      $("tiles").append(button);
+      tileObserver.observe(button);
+    }
+    tile.button.style.order = index;
+    tile.button.querySelector(".tile-user").innerHTML =
+      icon(p.owner ? "user-round" : "bot") +
+      esc(p.owner ? "You have control" : p.agent);
+  }
+}
+// One capture at a time, round-robin, only for visible online phones.
+async function previewGrid() {
+  const active = [...tiles.values()].filter(
+    (t) => t.visible && t.state === "online",
+  );
+  if (!active.length) return 350;
+  const tile = active[tileIndex++ % active.length];
+  const name = tile.button.dataset.name;
+  try {
+    const next = await api(
+      "/" + name + "/screenshot?preview=true",
+      undefined,
+      "preview",
+      tile.tag,
+    );
+    if (next && tiles.get(name) === tile) {
+      if (tile.url) URL.revokeObjectURL(tile.url);
+      tile.tag = next.tag;
+      tile.img.src = tile.url = URL.createObjectURL(next.blob);
+      tile.message.hidden = true;
+      tile.img.hidden = false;
+    }
+  } catch {
+    tile.tag = "";
+    tile.img.hidden = true;
+    tile.message.hidden = false;
+    tile.message.textContent = "Reconnecting…";
+  }
+  return Math.max(180, 1050 / active.length);
+}
+paintTheme();
+setGrid(grid);
 poll();
 preview();

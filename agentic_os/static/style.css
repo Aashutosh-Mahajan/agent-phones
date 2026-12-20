@@ -850,3 +850,238 @@ pre {
   border-radius: 6px;
   transition: width 0.3s;
 }
+
+/* Overview shares the device controls' colours and type. */
+.topright {
+  gap: 10px;
+}
+#connection {
+  margin-right: 10px;
+}
+#view[aria-pressed="true"] {
+  color: #b64318;
+  background: var(--soft);
+  border-color: var(--accent);
+}
+#matchTheme {
+  width: 100%;
+  margin-bottom: 8px;
+}
+#overview {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 28px clamp(16px, 4vw, 72px) 42px;
+  background: #f6f7f9;
+}
+.overview-head,
+.tile-head,
+.tile-head span,
+.tile-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.overview-head,
+.tile-head {
+  justify-content: space-between;
+}
+.overview-head {
+  margin: 0 auto 24px;
+}
+#tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 18px;
+}
+.tile {
+  width: 100%;
+  padding: 17px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+  border-radius: 17px;
+  transition: border-color 0.18s;
+}
+.tile:hover {
+  border-color: var(--accent);
+}
+.tile-head {
+  font-size: 12px;
+}
+.tile-head strong {
+  font-size: 16px;
+}
+.tile-display {
+  display: grid;
+  place-items: center;
+  background: #f0f1f4;
+  border-radius: 10px;
+  min-width: 0;
+  height: clamp(300px, 58dvh, 610px);
+  color: var(--muted);
+  overflow: hidden;
+}
+.tile-display img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.tile-user {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tile-user svg {
+  color: var(--accent);
+}
+.night {
+  color-scheme: dark;
+  --border: #303138;
+  --soft: #39251f;
+  --accent: #ff804f;
+  --muted: #a4a7b0;
+  background: #15161a;
+  color: #f4f4f7;
+}
+.night :is(button, dialog, #tools) {
+  background: #202126;
+  border-color: #393b44;
+  color: inherit;
+}
+.night :is(button:hover, #tools button:hover, .tabs button:hover) {
+  background: #303239;
+  color: #fff;
+}
+.night button.primary {
+  background: #f85821;
+  color: #fff;
+}
+.night button.primary:hover {
+  background: #e54812;
+}
+.night button.dark {
+  background: #ececf0;
+  color: #191a20;
+}
+.night .workspace {
+  background-color: #101115;
+  background-image: radial-gradient(#2b2d35 0.85px, transparent 1px);
+}
+.night :is(#overview, .tile-display, input, pre) {
+  background: #101115;
+  color: inherit;
+}
+.night :is(.phone, .tabs button, .app, #nodes button, #tools button) {
+  background: transparent;
+  border-color: transparent;
+}
+.night :is(.phone.selected, #view[aria-pressed="true"], .event-icon.owner) {
+  background: var(--soft);
+  border-color: #8d4629;
+  color: #ff986d;
+}
+.night
+  :is(
+    .machine svg,
+    #connection,
+    #hint,
+    .entry small,
+    .entry time,
+    p,
+    .tabs button,
+    .job small
+  ) {
+  color: #afb3bf;
+}
+.night .tabs button.active {
+  color: white;
+}
+.night #connection i {
+  box-shadow: 0 0 0 4px #14332c;
+}
+.night :is(.event-icon, #avatar, #count, #status.offline, #status.starting) {
+  color: #bbbfc9;
+  background: #292b32;
+  border-color: var(--border);
+}
+.night :is(.job, #toast) {
+  background: #30231e;
+  border-color: #66402c;
+}
+.night .job div {
+  color: #ffab74;
+}
+.night :is(.job.done, #status.online) {
+  background: #132e27;
+  border-color: #235c4b;
+  color: #75e1b6;
+}
+.night .job.done div {
+  color: #75e1b6;
+}
+.night :is(.low, #error, .job.failed div) {
+  color: #ff8e78;
+}
+.night .job progress::-webkit-progress-bar {
+  background: #53413a;
+}
+.night dialog::backdrop {
+  background: #0009;
+}
+@media (max-width: 760px) {
+  .topright {
+    gap: 6px;
+  }
+  #guide span,
+  #view span {
+    display: none;
+  }
+  #guide,
+  #view {
+    width: 35px;
+    padding: 0;
+  }
+  #tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .tile {
+    padding: 10px;
+    gap: 10px;
+  }
+  .tile-display {
+    height: min(78vw, 400px);
+    font-size: 11px;
+  }
+  .tile-head {
+    align-items: start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tile-head strong {
+    max-width: 100%;
+  }
+  .overview-head {
+    margin-bottom: 16px;
+  }
+  .overview-head small {
+    white-space: normal;
+  }
+  #addPhone {
+    flex: none;
+  }
+  #matchTheme {
+    width: auto;
+    margin: 0;
+  }
+  .control {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 650px) {
+  #overview {
+    min-height: calc(100dvh - 56px);
+  }
+}

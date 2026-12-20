@@ -13,10 +13,31 @@
     <header>
       <div class="brand"><img src="/static/logo.svg" alt="" />Agentic OS</div>
       <div class="topright">
-        <span id="connection"><i></i>Local server</span
-        ><button id="guide"><b data-icon="terminal"></b>Connect agent</button>
+        <span id="connection"><i></i>Local server</span>
+        <button id="view" title="Grid view" aria-pressed="false">
+          <b data-icon="grid-2x2"></b><span>Grid</span>
+        </button>
+        <button
+          id="theme"
+          class="icon"
+          title="Dark mode"
+          aria-pressed="false"
+        ></button>
+        <button id="guide" title="Connect agent">
+          <b data-icon="terminal"></b><span>Connect agent</span>
+        </button>
       </div>
     </header>
+    <section id="overview" hidden aria-label="All phones">
+      <div class="overview-head">
+        <div>
+          <h1>All phones</h1>
+          <small id="summary"></small>
+        </div>
+        <button id="addPhone"><b data-icon="plus"></b>New phone</button>
+      </div>
+      <div id="tiles"></div>
+    </section>
     <main>
       <aside class="left">
         <div class="sidehead">
@@ -28,7 +49,9 @@
         <div id="list"></div>
         <div class="machine">
           <b data-icon="laptop"></b>
-          <div><strong id="hostLabel">Local host</strong><small id="space"></small></div>
+          <div>
+            <strong id="hostLabel">Local host</strong><small id="space"></small>
+          </div>
         </div>
       </aside>
       <section class="workspace">
@@ -101,6 +124,11 @@
               ><small id="access"></small>
             </div>
           </div>
+          <button
+            id="matchTheme"
+            hidden
+            title="Match Android to the dashboard theme"
+          ></button>
           <button id="take" class="primary" disabled>Take control</button>
         </section>
         <div id="progress" role="status" aria-live="polite" hidden></div>
