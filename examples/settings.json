@@ -1,0 +1,7 @@
+[
+  {"op":"open","package":"com.android.settings","reset_task":true},
+  {"op":"click","label":"Network & internet"},
+  {"op":"wait_for","label":"Internet"},
+  {"op":"key","key":"back"},
+  {"op":"key","key":"home"}
+]

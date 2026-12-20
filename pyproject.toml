@@ -1,0 +1,16 @@
+[project]
+name = "agentic-os"
+version = "0.1.0"
+description = "Persistent Android phones for local agents and their owner"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "mcp>=1.10,<2", "python-multipart>=0.0.20"]
+
+[project.scripts]
+aos = "agentic_os.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11"]

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root=$(cd "$(dirname "$0")" && pwd)
+export PATH="$PATH:$HOME/.local/bin"
+if [ -d /opt/homebrew/bin ]; then export PATH="$PATH:/opt/homebrew/bin"; fi
+exec uv run --project "$root" --locked --no-dev --inexact python -m agentic_os.cli "$@"

@@ -1,0 +1,7 @@
+[
+  {"op":"open","package":"com.google.android.deskclock"},
+  {"op":"click","label":"tab_menu_timer"},
+  {"op":"click","label":"timer_setup_digit_1"},
+  {"op":"click","label":"timer_setup_digit_0"},
+  {"op":"inspect"}
+]

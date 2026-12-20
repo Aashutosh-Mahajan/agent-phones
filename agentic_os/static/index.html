@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="session" content="DASHBOARD_TOKEN" />
+    <title>Agentic OS · Phone console</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="icon" href="/static/logo.svg" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/static/logo.svg" alt="" />Agentic OS</div>
+      <div class="topright">
+        <span id="connection"><i></i>Local server</span
+        ><button id="guide"><b data-icon="terminal"></b>Connect agent</button>
+      </div>
+    </header>
+    <main>
+      <aside class="left">
+        <div class="sidehead">
+          <h2>Phones <span id="count"></span></h2>
+          <button class="icon" id="new" title="New phone">
+            <b data-icon="plus"></b>
+          </button>
+        </div>
+        <div id="list"></div>
+        <div class="machine">
+          <b data-icon="laptop"></b>
+          <div><strong id="hostLabel">Local host</strong><small id="space"></small></div>
+        </div>
+      </aside>
+      <section class="workspace">
+        <div class="devicehead">
+          <div>
+            <div class="row">
+              <h1 id="title">Phones</h1>
+              <span id="status" hidden></span>
+            </div>
+            <small id="spec"></small>
+          </div>
+          <button id="power" hidden></button>
+        </div>
+        <div class="stage">
+          <div id="device" hidden>
+            <div class="bezel">
+              <img
+                id="screen"
+                alt="Live Android display"
+                draggable="false"
+                hidden
+              />
+              <div id="placeholder"></div>
+            </div>
+            <nav id="tools" aria-label="Phone controls">
+              <button title="Back" data-key="back">
+                <b data-icon="arrow-left"></b>
+              </button>
+              <button title="Home" data-key="home">
+                <b data-icon="circle"></b>
+              </button>
+              <button title="Recent apps" data-key="recents">
+                <b data-icon="square"></b>
+              </button>
+              <hr />
+              <button title="Type text" id="type">
+                <b data-icon="keyboard"></b>
+              </button>
+              <button title="Open app" id="apps">
+                <b data-icon="grid-2x2"></b>
+              </button>
+              <button title="Install APK" id="install">
+                <b data-icon="upload"></b>
+              </button>
+              <hr />
+              <button title="Download screenshot" id="capture">
+                <b data-icon="camera"></b>
+              </button>
+              <button title="Focus mode" id="focus">
+                <b data-icon="expand"></b>
+              </button>
+            </nav>
+          </div>
+          <div id="empty" hidden>
+            <img src="/static/logo.svg" alt="" />
+            <h1>Your first phone</h1>
+            <p>Create a persistent Android phone for your agent.</p>
+            <button class="primary" id="first">Create phone</button>
+          </div>
+        </div>
+        <div id="hint"></div>
+      </section>
+      <aside class="right">
+        <section class="control">
+          <h2>Device control</h2>
+          <div class="agent">
+            <span id="avatar"></span>
+            <div>
+              <strong id="who">No phone selected</strong
+              ><small id="access"></small>
+            </div>
+          </div>
+          <button id="take" class="primary" disabled>Take control</button>
+        </section>
+        <div id="progress" role="status" aria-live="polite" hidden></div>
+        <div class="tabs">
+          <button id="activity" class="active">
+            <b data-icon="activity"></b>Activity</button
+          ><button id="inspect"><b data-icon="scan-text"></b>Inspect</button>
+        </div>
+        <div id="feed"></div>
+        <section id="tree" hidden>
+          <button id="refresh">
+            <b data-icon="refresh-cw"></b>Read screen
+          </button>
+          <div id="nodes"></div>
+        </section>
+      </aside>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2 id="dialogTitle"></h2>
+        <button class="icon" id="close" title="Close">
+          <b data-icon="x"></b>
+        </button>
+      </div>
+      <div id="content"></div>
+      <small id="error"></small>
+    </dialog>
+    <input type="file" accept=".apk" id="file" hidden />
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

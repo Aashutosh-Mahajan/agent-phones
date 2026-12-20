@@ -1,0 +1,32 @@
+name: Platform checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install uv
+      - name: Windows launcher
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\aos.cmd doctor
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\aos.cmd list
+      - name: Unix launcher
+        if: runner.os != 'Windows'
+        run: |
+          ./aos doctor
+          ./aos list
+      - run: uv run --locked pytest -q
+      - run: uv run --locked ruff check agentic_os tests
