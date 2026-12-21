@@ -463,7 +463,7 @@ def execute(name, steps, actor="agent"):
                     else s.op.replace("_", " ").title() + " failed"
                 )
                 ph.event(name, actor, message, False)
-                raise Error(f"Step {i} ({s.op}): {exc}") from exc
+                raise Error(f"Step {i} ({s.op}): {exc}", **exc.details) from exc
             ph.event(name, actor, describe(s))
             results.append({"op": s.op, **data})
     return {"phone": name, "results": results}
