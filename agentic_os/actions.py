@@ -128,6 +128,9 @@ def parse_ui(xml):
         a = n.attrib
         bounds = [int(b) for b in re.findall(r"-?\d+", a.get("bounds", ""))]
         if len(bounds) != 4 or bounds[0] >= bounds[2] or bounds[1] >= bounds[3]:
+            # A skipped wrapper must not discard the ancestor's visible area.
+            for child in n:
+                clips[child] = clips.get(n)
             continue
         # Android often omits off-screen rows altogether. Some providers
         # expose unclipped children beyond a scrolling parent's rectangle.
