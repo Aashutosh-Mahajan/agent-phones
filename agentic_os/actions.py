@@ -7,13 +7,23 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter
 
 from . import phones as ph
 from .phones import Error, adb
 
 Coord = Annotated[int, Field(ge=0, le=10000)]
-Label = Annotated[str, Field(min_length=1, max_length=256)]
+
+
+def non_blank_label(value: str) -> str:
+    if not value.strip():
+        raise ValueError("Provide a non-empty label or resource ID.")
+    return value
+
+
+Label = Annotated[
+    str, Field(min_length=1, max_length=256), AfterValidator(non_blank_label)
+]
 
 
 class Step(BaseModel):

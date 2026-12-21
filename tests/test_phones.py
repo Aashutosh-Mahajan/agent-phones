@@ -475,3 +475,11 @@ async def test_theme_requires_owner_and_verifies_android(
         monkeypatch.setattr(p, "adb", lambda *args: "Unknown command")
         assert (await client.post(path + mode, headers=owner)).status_code == 409
         assert p.owner(phone)
+
+
+@pytest.mark.parametrize("op", ["click", "wait_for"])
+def test_batch_rejects_blank_labels_before_execution(op):
+    with pytest.raises(ValidationError) as exc:
+        a.validate([{"op": "key", "key": "home"}, {"op": op, "label": " \t "}])
+    assert exc.value.errors()[0]["loc"] == (1, op, "label")
+    assert a.validate([{"op": op, "label": " OK "}])[0].label == " OK "
