@@ -128,9 +128,7 @@ function render(phones) {
       $("hint").textContent =
         "";
     $("who").textContent = "No phone selected";
-    if (!on && !boot && p.start_error)
-    $("placeholder").textContent = p.start_error;
-  $("avatar").innerHTML = icon("bot");
+    $("avatar").innerHTML = icon("bot");
     $("feed").replaceChildren();
     $("refresh").disabled = true;
     return;
@@ -152,6 +150,8 @@ function render(phones) {
   $("placeholder").innerHTML =
     icon(boot ? "clock-3" : on ? "smartphone" : "power") +
     (boot ? "Starting Android…" : on ? "Connecting…" : "Phone is off");
+  if (p.state === "offline" && p.start_error)
+    $("placeholder").textContent = p.start_error;
   $("avatar").innerHTML = icon(p.owner ? "user-round" : "bot");
   $("who").textContent = p.owner ? "You" : p.agent;
   $("access").textContent = p.owner
