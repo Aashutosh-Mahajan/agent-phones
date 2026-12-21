@@ -128,7 +128,9 @@ function render(phones) {
       $("hint").textContent =
         "";
     $("who").textContent = "No phone selected";
-    $("avatar").innerHTML = icon("bot");
+    if (!on && !boot && p.start_error)
+    $("placeholder").textContent = p.start_error;
+  $("avatar").innerHTML = icon("bot");
     $("feed").replaceChildren();
     $("refresh").disabled = true;
     return;
