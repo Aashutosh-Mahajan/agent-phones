@@ -4,7 +4,7 @@
 
 Agentic OS (`aos`) runs Android locally using the Android Emulator. Your agent can use the [CLI](#cli-and-batches), [MCP](#mcp) or [REST API](#rest) to operate the same phone you see in your browser. Apps, files and sign-ins survive restarts.
 
-[Agentic Android preview](https://ethiccode.in/agentic-android/) · [First run](#first-run) · [Try the demo](#try-the-demo) · [Share the screen](#share-the-screen) · [Platform checks](https://github.com/TAGISWILD/agent-phones/actions/workflows/platforms.yml) · [Current limits](#current-limits)
+[Agentic Android preview](https://ethiccode.in/agentic-android/) · [First run](#first-run) · [Try the demo](#try-the-demo) · [Share the screen](#share-the-screen) · [Platform checks](https://github.com/TAGISWILD/agent-phones/actions/workflows/platforms.yml) · [Current limits](#current-limits) · [Contribute](CONTRIBUTIONS.md) · [Contributors](#contributors)
 
 ![Agentic OS dashboard showing a ten-second timer entered by an agent, the activity log and the Take control button](docs/dashboard.jpg)
 
@@ -233,3 +233,13 @@ The dashboard shows live work below **Device control**. Android batches report t
 ```
 
 Use `--state failed` if a task stops with an error. Running reports expire after five minutes without an update. Completed cards stay visible for 15 seconds. The authenticated endpoint `GET /api/phones/{id}/progress` returns the latest host and Android reports. The dashboard only shows work reported through Agentic OS.
+
+## Contributors
+
+<a href="https://github.com/TAGISWILD"><img src="https://github.com/TAGISWILD.png?size=128" width="58" height="58" alt="@TAGISWILD"></a>
+<a href="https://github.com/Aashutosh-Mahajan"><img src="https://github.com/Aashutosh-Mahajan.png?size=128" width="58" height="58" alt="@Aashutosh-Mahajan"></a>
+<a href="https://github.com/pavitraboga"><img src="https://github.com/pavitraboga.png?size=128" width="58" height="58" alt="@pavitraboga"></a>
+
+Thanks to [@TAGISWILD](https://github.com/TAGISWILD), [@Aashutosh-Mahajan](https://github.com/Aashutosh-Mahajan) and [@pavitraboga](https://github.com/pavitraboga) for building and improving Agent Phones.
+
+[See all contributors](https://github.com/TAGISWILD/agent-phones/graphs/contributors) · [Find an open issue](https://github.com/TAGISWILD/agent-phones/issues) · [Read the contribution guide](CONTRIBUTIONS.md)
