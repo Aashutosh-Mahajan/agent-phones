@@ -301,6 +301,22 @@ def test_duplicate_labels_need_one_click_target():
         a.locate(a.parse_ui(f"<hierarchy>{tab}{tab}</hierarchy>")["nodes"], "Timer")
 
 
+def test_zero_size_wrapper_preserves_scroll_bounds():
+    screen = a.parse_ui(
+        """<hierarchy>
+        <node scrollable="true" bounds="[0,0][100,100]">
+            <node bounds="[0,0][0,0]">
+                <node text="Visible" bounds="[0,80][100,120]"/>
+                <node text="Later" bounds="[0,120][100,160]"/>
+            </node>
+        </node>
+        </hierarchy>"""
+    )
+    assert a.locate(screen["nodes"], "Later") is None
+    assert [node["text"] for node in screen["outside"]] == ["Later"]
+    assert a.locate(screen["nodes"], "Visible") == [50, 90]
+
+
 def list_screen(row, *, y=200):
     return a.parse_ui(
         f'<hierarchy><node package="org.test" scrollable="true" bounds="[0,100][500,1100]"><node text="{row}" bounds="[20,{y}][300,{y + 50}]"/></node></hierarchy>'
