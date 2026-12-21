@@ -148,23 +148,32 @@ def folder(name):
     return ROOT / "phones" / name
 
 
-def save(path, data):
-    temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(data), encoding="utf-8")
-    # A Windows reader can briefly block replacement, even under a writer lock.
+def retry(action):
+    """Windows briefly denies access to a file while another process replaces it."""
     for attempt in range(8):
         try:
-            temp.replace(path)
-            return
+            return action()
         except PermissionError:
             if not HOST.windows or attempt == 7:
                 raise
             time.sleep(0.02 * (attempt + 1))
 
 
+def save(path, data):
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(data), encoding="utf-8")
+    # A reader can block replacement, even under a writer lock.
+    retry(lambda: temp.replace(path))
+
+
+def load(path):
+    # Readers take no lock, so a concurrent save can deny the open.
+    return retry(lambda: json.loads(path.read_text(encoding="utf-8")))
+
+
 def read(name):
     try:
-        return json.loads((folder(name) / "phone.json").read_text(encoding="utf-8"))
+        return load(folder(name) / "phone.json")
     except FileNotFoundError:
         raise Error(f"Unknown phone: {name}") from None
 
@@ -196,8 +205,10 @@ def event(name, actor, action, ok=True):
 
 
 def events(name):
-    path = folder(name) / "activity.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    try:
+        return load(folder(name) / "activity.json")
+    except FileNotFoundError:
+        return []
 
 
 def control(name, take):
@@ -470,10 +481,10 @@ def progress(name):
     read(name)
     items = []
     for source in ("mac" if HOST.system == "Darwin" else "host", "android"):
-        path = folder(name) / (source + ".json")
-        if not path.exists():
+        try:
+            item = load(folder(name) / (source + ".json"))
+        except FileNotFoundError:
             continue
-        item = json.loads(path.read_text(encoding="utf-8"))
         age = time.time() - item["time"]
         if item["state"] == "running":
             if age > 300:

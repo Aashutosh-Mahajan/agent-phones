@@ -1,6 +1,7 @@
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from threading import Event
 
 import pytest
@@ -9,6 +10,7 @@ from pydantic import ValidationError
 
 from agentic_os import actions as a
 from agentic_os import phones as p
+from agentic_os.host import Host
 from agentic_os.server import build
 
 
@@ -24,6 +26,32 @@ def phone(tmp_path, monkeypatch):
         {"name": "demo", "avd": "aos_demo", "agent": "Bot", "port": None, "pid": None},
     )
     return "demo"
+
+
+@pytest.mark.parametrize("windows", [True, False])
+def test_readers_retry_while_windows_replaces_a_file(phone, monkeypatch, windows):
+    monkeypatch.setattr(p, "HOST", Host("Windows" if windows else "Linux", "AMD64"))
+    monkeypatch.setattr(p.time, "sleep", lambda _: None)
+    p.event(phone, "agent", "Opened Clock")
+    p.report(phone, "Build", "Compiling", 40)
+    original = Path.read_text
+    denied = []
+
+    def replacing(self, *args, **kwargs):
+        if len(denied) < 2:
+            denied.append(self.name)
+            raise PermissionError(13, "Permission denied", str(self))
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", replacing)
+    for reader in (p.read, p.events, p.progress):
+        denied.clear()
+        if windows:
+            assert reader(phone)
+            assert len(denied) == 2
+        else:
+            with pytest.raises(PermissionError):
+                reader(phone)
 
 
 @pytest.mark.parametrize(
